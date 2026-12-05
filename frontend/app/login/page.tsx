@@ -13,7 +13,9 @@ import { SkeletonBlock } from '@/common/Skeleton';
 import { authApi, type SsoProvider } from '@/api/auth';
 import { useSession } from '@/auth/auth-client';
 import { resumeAuthorizeFromApp } from '@/auth/oauth-loopback';
+import { LanguageToggle } from '@/common/LanguageToggle';
 import { SkeletonVariant } from '@/enums/skeleton';
+import { useTranslation } from '@/lib/i18n';
 
 const inputClass =
 	'w-full rounded-md border border-zinc-200 bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700 dark:bg-zinc-900';
@@ -46,6 +48,7 @@ const resumeAuthorize = (params: URLSearchParams): string | null =>
 const LoginForm = () => {
 	const router = useRouter();
 	const params = useSearchParams();
+	const { tx } = useTranslation();
 	const next = params.get('next') || resumeAuthorize(params) || '/chat';
 
 	// The authorize endpoint is a route handler, not a page. Resume it with a
@@ -100,7 +103,7 @@ const LoginForm = () => {
 		setError(null);
 		const result = await authApi.signInWithPassword(email, password);
 		if (result.error) {
-			setError(result.error.message ?? 'Invalid email or password.');
+			setError(result.error.message ?? tx('Invalid email or password.'));
 			setSubmitting(false);
 			return;
 		}
@@ -136,7 +139,7 @@ const LoginForm = () => {
 						type="button"
 						onClick={() => handleSso(provider.provider_id)}
 					>
-						Sign In with SSO
+						{tx('Sign In with SSO')}
 					</Button>
 				))}
 				<Button
@@ -148,7 +151,7 @@ const LoginForm = () => {
 						setShowPasswordLogin(true);
 					}}
 				>
-					Sign In with Password
+					{tx('Sign In with Password')}
 				</Button>
 			</div>
 		);
@@ -162,7 +165,7 @@ const LoginForm = () => {
 					htmlFor="email"
 					className="text-xs font-semibold text-body dark:text-secondary"
 				>
-					Email
+					{tx('Email')}
 				</label>
 				<input
 					id="email"
@@ -179,7 +182,7 @@ const LoginForm = () => {
 					htmlFor="password"
 					className="text-xs font-semibold text-body dark:text-secondary"
 				>
-					Password
+					{tx('Password')}
 				</label>
 				<input
 					id="password"
@@ -200,7 +203,7 @@ const LoginForm = () => {
 				type="submit"
 				disabled={submitting}
 			>
-				{submitting ? 'Signing in…' : 'Sign in'}
+				{submitting ? tx('Signing in…') : tx('Sign in')}
 			</Button>
 
 			{ssoEnabled ? (
@@ -213,7 +216,7 @@ const LoginForm = () => {
 						setShowPasswordLogin(false);
 					}}
 				>
-					Back to SSO
+					{tx('Back to SSO')}
 				</Button>
 			) : null}
 		</form>
@@ -221,7 +224,10 @@ const LoginForm = () => {
 };
 
 const LoginPage = () => (
-	<div className="flex h-full w-full items-center justify-center bg-surface-default p-6 dark:bg-zinc-950">
+	<div className="relative flex h-full w-full items-center justify-center bg-surface-default p-6 dark:bg-zinc-950">
+		<div className="absolute top-4 right-5">
+			<LanguageToggle />
+		</div>
 		<div className="flex flex-col items-center gap-6">
 			<div className="flex items-center gap-2">
 				<Icon name={IconName.NvidiaLogo} className="h-6 w-6" />

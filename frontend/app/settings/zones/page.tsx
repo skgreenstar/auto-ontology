@@ -28,6 +28,7 @@ import { invalidateZoneList, patchZoneList, zoneQueries } from '@/lib/queries/zo
 import type { Zone, ZoneCreated, ZoneUpdateInput } from '@/types/zones';
 import { useSession } from '@/auth/auth-client';
 import { Role } from '@/enums/auth';
+import { useTranslation } from '@/lib/i18n';
 
 const ZONE_COLORS: readonly ColorOption[] = [
 	{ value: '#0ea5e9', label: 'Sky', colorClass: 'bg-sky-500' },
@@ -170,74 +171,80 @@ const ZoneCard = ({
 	onEdit: (zone: Zone) => void;
 	onDelete: (zone: Zone) => void;
 	onToggleEnabled: (zone: Zone) => void;
-}) => (
-	<div
-		className={`rounded-lg border border-zinc-200/90 bg-surface-default/90 p-4 shadow-sm ring-1 ring-zinc-950/[0.04] transition-opacity dark:border-zinc-700/90 dark:bg-zinc-950/50 dark:ring-surface-default/[0.06] ${zone.enabled ? '' : 'opacity-60'}`}
-		style={{ borderTop: `4px solid ${zone.color ?? DEFAULT_ZONE_COLOR}` }}
-	>
-		<div className="flex items-start justify-between gap-4">
-			<div className="min-w-0">
-				<div className="flex items-center gap-2">
-					<Text as="h2" text={zone.name} variant={TextVariant.Heading} />
-					{!zone.enabled ? (
-						<span className="shrink-0 rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-semibold text-body uppercase dark:bg-zinc-700">
-							Disabled
-						</span>
+}) => {
+	const { tx } = useTranslation();
+	return (
+		<div
+			className={`rounded-lg border border-zinc-200/90 bg-surface-default/90 p-4 shadow-sm ring-1 ring-zinc-950/[0.04] transition-opacity dark:border-zinc-700/90 dark:bg-zinc-950/50 dark:ring-surface-default/[0.06] ${zone.enabled ? '' : 'opacity-60'}`}
+			style={{ borderTop: `4px solid ${zone.color ?? DEFAULT_ZONE_COLOR}` }}
+		>
+			<div className="flex items-start justify-between gap-4">
+				<div className="min-w-0">
+					<div className="flex items-center gap-2">
+						<Text as="h2" text={zone.name} variant={TextVariant.Heading} />
+						{!zone.enabled ? (
+							<span className="shrink-0 rounded-full bg-zinc-200 px-2 py-0.5 text-xs font-semibold text-body uppercase dark:bg-zinc-700">
+								{tx('Disabled')}
+							</span>
+						) : null}
+					</div>
+					<p className="mt-1 text-xs text-secondary">{zone.label}</p>
+				</div>
+				<div className="flex shrink-0 items-start gap-2">
+					{isAdmin ? (
+						<Toggle
+							checked={zone.enabled}
+							aria-label={
+								zone.enabled ? `Disable ${zone.name}` : `Enable ${zone.name}`
+							}
+							disabled={toggling}
+							onChange={() => onToggleEnabled(zone)}
+						/>
 					) : null}
-				</div>
-				<p className="mt-1 text-xs text-secondary">{zone.label}</p>
-			</div>
-			<div className="flex shrink-0 items-start gap-2">
-				{isAdmin ? (
-					<Toggle
-						checked={zone.enabled}
-						aria-label={zone.enabled ? `Disable ${zone.name}` : `Enable ${zone.name}`}
-						disabled={toggling}
-						onChange={() => onToggleEnabled(zone)}
-					/>
-				) : null}
-				<div className="relative">
-					<PopoverMenu
-						items={[
-							{
-								label: 'Edit',
-								icon: <Icon name={IconName.Pencil} className="h-3.5 w-3.5" />,
-								onClick: () => onEdit(zone),
-							},
-							{
-								label: 'Delete',
-								icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
-								onClick: () => onDelete(zone),
-								danger: true,
-							},
-						]}
-						trigger={({ toggle }) => (
-							<Button
-								theme={ButtonTheme.IconNeutral}
-								size={Size.SMALL}
-								iconOnly
-								type="button"
-								onClick={toggle}
-								aria-label="Zone actions"
-							>
-								<Icon name={IconName.DotsVertical} className="h-4 w-4" />
-							</Button>
-						)}
-					/>
+					<div className="relative">
+						<PopoverMenu
+							items={[
+								{
+									label: tx('Edit'),
+									icon: <Icon name={IconName.Pencil} className="h-3.5 w-3.5" />,
+									onClick: () => onEdit(zone),
+								},
+								{
+									label: tx('Delete'),
+									icon: <Icon name={IconName.Trash} className="h-3.5 w-3.5" />,
+									onClick: () => onDelete(zone),
+									danger: true,
+								},
+							]}
+							trigger={({ toggle }) => (
+								<Button
+									theme={ButtonTheme.IconNeutral}
+									size={Size.SMALL}
+									iconOnly
+									type="button"
+									onClick={toggle}
+									aria-label="Zone actions"
+								>
+									<Icon name={IconName.DotsVertical} className="h-4 w-4" />
+								</Button>
+							)}
+						/>
+					</div>
 				</div>
 			</div>
+			<p className="mt-3 text-sm text-body">
+				{zone.description?.trim() ? zone.description : tx('No description')}
+			</p>
 		</div>
-		<p className="mt-3 text-sm text-body">
-			{zone.description?.trim() ? zone.description : 'No description'}
-		</p>
-	</div>
-);
+	);
+};
 
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
 
 export default function ZonesSettingsPage() {
+	const { tx } = useTranslation();
 	const { data: session } = useSession();
 	const currentUserId = session?.user?.id ?? '';
 	const isAdmin = session?.user?.role === Role.Admin;
@@ -630,7 +637,7 @@ export default function ZonesSettingsPage() {
 		<main className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[linear-gradient(180deg,rgba(255,255,255,1)_0%,rgba(250,250,250,0.6)_100%)] px-7 py-6 sm:px-10 sm:py-7 dark:bg-[linear-gradient(180deg,rgba(9,9,11,1)_0%,rgba(24,24,27,0.5)_100%)]">
 			<div className="w-full space-y-5">
 				<div className="flex items-center gap-3">
-					<h1 className="text-base font-semibold text-heading">Zones</h1>
+					<h1 className="text-base font-semibold text-heading">{tx('Zones')}</h1>
 					<div className="ml-auto">
 						<Button
 							theme={ButtonTheme.Primary}
@@ -641,7 +648,7 @@ export default function ZonesSettingsPage() {
 							shadow
 						>
 							<Icon name={IconName.Plus} className="h-4 w-4" />
-							Create New Zone
+							{tx('Create New Zone')}
 						</Button>
 					</div>
 				</div>
@@ -690,7 +697,7 @@ export default function ZonesSettingsPage() {
 					<EmptyState
 						variant={EmptyStateVariant.Inline}
 						icon={IconName.Key}
-						title="No Zones Found"
+						title={tx('No Zones Found')}
 						className="rounded-lg border border-dashed border-zinc-200 bg-surface-default/70 dark:border-zinc-700 dark:bg-zinc-900/30"
 					/>
 				)}
@@ -698,8 +705,8 @@ export default function ZonesSettingsPage() {
 			<ModalWithSteps
 				open={modalOpen}
 				onClose={closeZoneModal}
-				title={modalMode === 'edit' ? 'Edit Zone' : 'Create New Zone'}
-				steps={['Info', 'Data to Connect']}
+				title={modalMode === 'edit' ? tx('Edit Zone') : tx('Create New Zone')}
+				steps={[tx('Info'), tx('Data to Connect')]}
 				activeStep={activeStep}
 				onActiveStepChange={(step) => setActiveStep(step)}
 				disabledSteps={activeStep === 0 ? [1] : []}
@@ -709,7 +716,7 @@ export default function ZonesSettingsPage() {
 					activeStep === 0
 						? [
 								{
-									label: 'Next',
+									label: tx('Next'),
 									onClick: () => {
 										void goToDataStep();
 									},
@@ -719,13 +726,13 @@ export default function ZonesSettingsPage() {
 						: modalMode === 'create'
 							? [
 									{
-										label: 'Back',
+										label: tx('Back'),
 										onClick: () => setActiveStep(0),
 										variant: 'outline' as const,
 										disabled: submitting,
 									},
 									{
-										label: 'Create Zone',
+										label: tx('Create Zone'),
 										onClick: () => {
 											void handleSubmit();
 										},
@@ -735,13 +742,13 @@ export default function ZonesSettingsPage() {
 								]
 							: [
 									{
-										label: 'Back',
+										label: tx('Back'),
 										onClick: () => setActiveStep(0),
 										variant: 'outline' as const,
 										disabled: submitting,
 									},
 									{
-										label: 'Save Changes',
+										label: tx('Save Changes'),
 										onClick: () => {
 											void handleSubmit();
 										},
@@ -756,18 +763,18 @@ export default function ZonesSettingsPage() {
 						<div className="flex items-end gap-3">
 							<div className="flex-1">
 								<label className="mb-1.5 block text-sm font-semibold text-heading">
-									Name <span className="text-error-text">*</span>
+									{tx('Name')} <span className="text-error-text">*</span>
 								</label>
 								<input
 									type="text"
 									value={name}
 									onChange={(e) => setName(e.target.value)}
-									placeholder="Zone Name"
+									placeholder={tx('Zone Name')}
 									className={`w-full rounded-lg border bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary dark:bg-zinc-900 ${nameExists ? 'border-error focus:border-error focus:ring-2 focus:ring-error/30 dark:border-error dark:focus:border-error dark:focus:ring-error/30' : 'border-zinc-200 focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700'}`}
 								/>
 								{nameExists ? (
 									<p className="mt-1 text-xs text-error-text">
-										A zone with this name already exists
+										{tx('A zone with this name already exists')}
 									</p>
 								) : null}
 							</div>
@@ -780,12 +787,12 @@ export default function ZonesSettingsPage() {
 						</div>
 						<div>
 							<label className="mb-1.5 block text-sm font-semibold text-heading">
-								Description
+								{tx('Description')}
 							</label>
 							<textarea
 								value={description}
 								onChange={(e) => setDescription(e.target.value)}
-								placeholder="Optional Description"
+								placeholder={tx('Optional Description')}
 								rows={3}
 								className="w-full resize-y rounded-lg border border-zinc-200 bg-surface-default px-3 py-2 text-sm text-body outline-none transition-colors placeholder:text-secondary focus:border-action focus:ring-2 focus:ring-action/30 dark:border-zinc-700 dark:bg-zinc-900"
 							/>
@@ -793,7 +800,9 @@ export default function ZonesSettingsPage() {
 					</>
 				) : (
 					<div className="space-y-3">
-						<p className="text-sm text-body">Choose data to connect for this zone.</p>
+						<p className="text-sm text-body">
+							{tx('Choose data to connect for this zone.')}
+						</p>
 						{treeLoading ? (
 							<div
 								className="min-h-[220px] py-4"

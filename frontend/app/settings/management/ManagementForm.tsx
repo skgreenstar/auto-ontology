@@ -13,6 +13,7 @@ import { Toast } from '@/common/Toast';
 import { Toggle } from '@/common/Toggle';
 import { ToastVariant } from '@/enums/toast';
 import { FEATURE_FLAG_DETAILS, type FeatureFlagKey } from '@/lib/featureFlags';
+import { useTranslation } from '@/lib/i18n';
 import { SemanticCompilationPanel } from './SemanticCompilationPanel';
 import { SqlQueryTimeoutCard } from './SqlQueryTimeoutCard';
 
@@ -59,6 +60,7 @@ export const ManagementForm = ({
 	// Seeded from the server (see page.tsx) so the correct state renders on first
 	// paint; updated optimistically and rolled back if the save fails.
 	const router = useRouter();
+	const { locale, tx } = useTranslation();
 	const [flags, setFlags] = useState(initialFlags);
 	const [saving, setSaving] = useState<Set<FeatureFlagKey>>(() => new Set());
 	const [error, setError] = useState<string | null>(null);
@@ -99,13 +101,22 @@ export const ManagementForm = ({
 
 		if (res.error) {
 			setFlags((current) => ({ ...current, [key]: !next })); // roll back
-			showError(res.message ?? `Failed to update ${name}. Please try again.`);
+			showError(
+				res.message ??
+					(locale === 'ko'
+						? `${tx(name)} 업데이트에 실패했습니다. 다시 시도해 주세요.`
+						: `Failed to update ${name}. Please try again.`),
+			);
 			return;
 		}
 		if (key === SEMANTIC_COMPILATION_KEY && res.enabled) {
 			setCompilationStatusNonce((nonce) => nonce + 1);
 		}
-		showMessage(`${name} ${res.enabled ? 'enabled' : 'disabled'}.`);
+		showMessage(
+			locale === 'ko'
+				? `${tx(name)}이(가) ${res.enabled ? '활성화' : '비활성화'}되었습니다.`
+				: `${name} ${res.enabled ? 'enabled' : 'disabled'}.`,
+		);
 		// The nav and Discovery filters are server-rendered from these flags.
 		router.refresh();
 	};
@@ -119,13 +130,13 @@ export const ManagementForm = ({
 			>
 				<div className="flex flex-col pr-4">
 					<span className="text-sm font-medium text-heading dark:text-zinc-100">
-						{name}
+						{tx(name)}
 					</span>
-					<span className="text-xs text-secondary">{description}</span>
+					<span className="text-xs text-secondary">{tx(description)}</span>
 				</div>
 				<Toggle
 					checked={flags[key]}
-					aria-label={name}
+					aria-label={tx(name)}
 					disabled={saving.has(key)}
 					onChange={() => handleToggle(key)}
 				/>
@@ -136,7 +147,7 @@ export const ManagementForm = ({
 	const renderFlagGroup = (group: { name: string; keys: FeatureFlagKey[] }) => (
 		<section key={group.name}>
 			<h2 className="mb-2 text-base font-semibold text-heading dark:text-zinc-100">
-				{group.name}
+				{tx(group.name)}
 			</h2>
 			<div className="flex flex-col gap-3">{group.keys.map(renderFlagCard)}</div>
 		</section>
@@ -147,17 +158,17 @@ export const ManagementForm = ({
 			<div className="mx-auto max-w-4xl">
 				<div className="mb-12 flex items-center gap-2">
 					<h1 className="text-xl font-semibold text-heading dark:text-zinc-100">
-						Management
+						{tx('Management')}
 					</h1>
 					<Tooltip
-						slotContent={PAGE_HINT}
+						slotContent={tx(PAGE_HINT)}
 						side="bottom"
 						align="start"
 						className="z-[1000] max-w-[min(360px,90vw)] rounded-lg border border-zinc-200 bg-white p-2 text-xs leading-5 text-body shadow-xl dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
 					>
 						<button
 							type="button"
-							aria-label={PAGE_HINT}
+							aria-label={tx(PAGE_HINT)}
 							className="flex cursor-pointer items-center text-secondary transition-colors hover:text-heading dark:hover:text-zinc-100"
 						>
 							<Icon name={IconName.Info} className="h-4 w-4" />
@@ -170,12 +181,12 @@ export const ManagementForm = ({
 
 					<section>
 						<h2 className="mb-1 text-base font-semibold text-heading dark:text-zinc-100">
-							Semantic Compilation
+							{tx('Semantic Compilation')}
 						</h2>
 						<p className="mb-3 text-xs text-secondary">
-							When enabled, the ingestion service compiles the semantic layer for
-							every connected database on startup and once every 24 hours. Enabling it
-							also triggers a compilation run immediately.
+							{tx(
+								'When enabled, the ingestion service compiles the semantic layer for every connected database on startup and once every 24 hours. Enabling it also triggers a compilation run immediately.',
+							)}
 						</p>
 						<SemanticCompilationPanel
 							enabled={flags[SEMANTIC_COMPILATION_KEY]}
@@ -187,17 +198,17 @@ export const ManagementForm = ({
 							<div className="flex items-center justify-between rounded-lg border border-zinc-200 px-4 py-3 dark:border-zinc-700">
 								<div className="flex flex-col pr-4">
 									<span className="text-sm font-medium text-heading dark:text-zinc-100">
-										Enable Semantic Compilation
+										{tx('Enable Semantic Compilation')}
 									</span>
 									<span className="text-xs text-secondary">
 										{flags[SEMANTIC_COMPILATION_KEY]
-											? 'Running on the 24h schedule.'
-											: 'Currently off.'}
+											? tx('Running on the 24h schedule.')
+											: tx('Currently off.')}
 									</span>
 								</div>
 								<Toggle
 									checked={flags[SEMANTIC_COMPILATION_KEY]}
-									aria-label="Enable Semantic Compilation"
+									aria-label={tx('Enable Semantic Compilation')}
 									disabled={saving.has(SEMANTIC_COMPILATION_KEY)}
 									onChange={() => handleToggle(SEMANTIC_COMPILATION_KEY)}
 								/>
@@ -209,7 +220,7 @@ export const ManagementForm = ({
 
 					<section>
 						<h2 className="mb-2 text-base font-semibold text-heading dark:text-zinc-100">
-							Agent
+							{tx('Agent')}
 						</h2>
 						<div className="flex flex-col gap-3">
 							{AGENT_FLAGS.map(renderFlagCard)}

@@ -11,6 +11,7 @@ import { userCan } from '@/auth/permissions';
 import { SelectButton } from '@/common/Button';
 import { Popover } from '@/common/Popover';
 import { SelectButtonTheme } from '@/enums/button';
+import { useTranslation } from '@/lib/i18n';
 import { useThemeMode } from '@/lib/theme';
 import type { MenuIconName, ThemeMode } from '@/types/theme';
 
@@ -50,6 +51,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 	const router = useRouter();
 	const [signingOut, setSigningOut] = useState(false);
 	const [mode, setMode] = useThemeMode();
+	const { tx } = useTranslation();
 
 	if (!data) return null;
 
@@ -91,7 +93,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 					onClick={toggle}
 					aria-haspopup="menu"
 					aria-expanded={open}
-					aria-label="User menu"
+					aria-label={tx('User menu')}
 				>
 					{initial}
 				</SelectButton>
@@ -125,36 +127,39 @@ export const UserMenu = ({ version }: { version?: string }) => {
 								}}
 							>
 								<MenuIcon name="api-tokens" />
-								API Tokens
+								{tx('API Tokens')}
 							</button>
 						) : null}
 						<div className="flex items-center justify-between py-1 pr-3 pl-3 text-sm leading-5 text-body">
 							<span className="flex items-center gap-1">
 								<MenuIcon name="theme" />
-								Mode
+								{tx('Mode')}
 							</span>
 							<Popover
 								// `menu` gives the list arrow-key navigation, focus on the checked
 								// option when it opens, and focus back on Mode when it closes.
 								menu
 								surfaceClassName="rounded-lg bg-[var(--color-menu-surface)] drop-shadow-[0_2px_3px_var(--color-shadow-menu)]"
-								panelClassName="w-24 py-1.5"
+								panelClassName="w-28 py-1.5"
 								trigger={({ open, toggle }) => (
 									<button
 										type="button"
 										onClick={toggle}
 										aria-haspopup="menu"
 										aria-expanded={open}
-										aria-label="Mode"
+										aria-label={tx('Mode')}
 										className={`flex items-center rounded-lg border border-action py-px pr-1 pl-2 text-xs leading-[18px] text-action transition-colors hover:bg-action-fill-hover hover:text-on-action ${open ? 'bg-action-fill-hover text-on-action' : ''}`}
 									>
-										{MODE_OPTIONS.find((o) => o.value === mode)?.label}
+										{tx(
+											MODE_OPTIONS.find((o) => o.value === mode)?.label ??
+												'Default',
+										)}
 										<MenuIcon name="chevron" />
 									</button>
 								)}
 							>
 								{({ close: closeModes }) => (
-									<div data-mode-menu role="menu" aria-label="Mode">
+									<div data-mode-menu role="menu" aria-label={tx('Mode')}>
 										{MODE_OPTIONS.map((option) => (
 											<button
 												key={option.value}
@@ -171,7 +176,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 														: 'text-body'
 												}`}
 											>
-												{option.label}
+												{tx(option.label)}
 											</button>
 										))}
 									</div>
@@ -187,7 +192,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 							}}
 						>
 							<MenuIcon name="sign-out" />
-							{signingOut ? 'Signing out…' : 'Sign out'}
+							{signingOut ? tx('Signing out…') : tx('Sign out')}
 						</button>
 						{version ? (
 							<>
@@ -195,7 +200,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 									<div className="h-px bg-[var(--color-menu-divider)]" />
 								</div>
 								<p className="py-1.5 pl-3 text-left text-xs leading-[18px] text-disabled">
-									Version {version}
+									{tx('Version')} {version}
 								</p>
 							</>
 						) : null}

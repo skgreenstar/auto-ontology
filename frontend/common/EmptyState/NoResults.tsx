@@ -2,7 +2,10 @@
 // All rights reserved.
 // SPDX-License-Identifier: Apache-2.0
 
+'use client';
+
 import Image from 'next/image';
+import { useTranslation } from '@/lib/i18n';
 
 type NoResultsProps = {
 	message?: string;
@@ -14,30 +17,32 @@ type NoResultsProps = {
  * (Placeholders & Illustrations) with a one-line message. Light and dark artwork are
  * separate SVGs, because CSS-animated SVGs only animate when loaded as an image.
  */
-export const NoResults = ({
-	message = 'We’re sorry, no results found',
-	className = '',
-}: NoResultsProps) => (
-	<div
-		role="status"
-		className={`flex w-full flex-col items-center justify-center gap-4 pb-16 text-center ${className}`}
-	>
-		<Image
-			src="/empty-state/no-results-light.svg"
-			alt=""
-			width={359}
-			height={166}
-			unoptimized
-			className="dark:hidden"
-		/>
-		<Image
-			src="/empty-state/no-results-dark.svg"
-			alt=""
-			width={359}
-			height={166}
-			unoptimized
-			className="hidden dark:block"
-		/>
-		<p className="text-sm text-[#2b3036] dark:text-[#f0f0f3]">{message}</p>
-	</div>
-);
+export const NoResults = ({ message, className = '' }: NoResultsProps) => {
+	const { locale } = useTranslation();
+	const resolvedMessage =
+		message ?? (locale === 'ko' ? '검색 결과가 없습니다' : 'We’re sorry, no results found');
+	return (
+		<div
+			role="status"
+			className={`flex w-full flex-col items-center justify-center gap-4 pb-16 text-center ${className}`}
+		>
+			<Image
+				src="/empty-state/no-results-light.svg"
+				alt=""
+				width={359}
+				height={166}
+				unoptimized
+				className="dark:hidden"
+			/>
+			<Image
+				src="/empty-state/no-results-dark.svg"
+				alt=""
+				width={359}
+				height={166}
+				unoptimized
+				className="hidden dark:block"
+			/>
+			<p className="text-sm text-[#2b3036] dark:text-[#f0f0f3]">{resolvedMessage}</p>
+		</div>
+	);
+};

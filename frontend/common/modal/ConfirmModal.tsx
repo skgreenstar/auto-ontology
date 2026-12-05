@@ -7,6 +7,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Button } from '@/common/Button';
 import { Size, ButtonTheme } from '@/enums/button';
+import { useTranslation } from '@/lib/i18n';
 import { Modal } from './Modal';
 
 type Tone = 'danger' | 'default';
@@ -38,7 +39,10 @@ export const ConfirmModal = ({
 	tone = 'danger',
 	className = 'w-full max-w-sm',
 }: ConfirmModalProps) => {
+	const { tx } = useTranslation();
 	const cancelRef = useRef<HTMLButtonElement>(null);
+	const resolvedConfirm = tx(confirmLabel);
+	const resolvedCancel = tx(cancelLabel);
 
 	useEffect(() => {
 		if (open) cancelRef.current?.focus();
@@ -47,15 +51,15 @@ export const ConfirmModal = ({
 	return (
 		<Modal open={open} onClose={onCancel} className={className}>
 			<div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-700">
-				<h3 className="text-base font-semibold text-heading">{title}</h3>
-				<Button
-					onClick={onCancel}
-					disabled={confirming}
-					theme={ButtonTheme.Icon}
-					size={Size.SMALL}
-					iconOnly
-					aria-label="Close"
-				>
+					<h3 className="text-base font-semibold text-heading">{tx(title)}</h3>
+					<Button
+						onClick={onCancel}
+						disabled={confirming}
+						theme={ButtonTheme.Icon}
+						size={Size.SMALL}
+						iconOnly
+						aria-label={tx('Close')}
+					>
 					<svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
 						<path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
 					</svg>
@@ -76,7 +80,7 @@ export const ConfirmModal = ({
 						theme={ButtonTheme.Secondary}
 						size={Size.REGULAR}
 					>
-						{cancelLabel}
+						{resolvedCancel}
 					</Button>
 					<Button
 						onClick={() => {
@@ -86,7 +90,7 @@ export const ConfirmModal = ({
 						theme={tone === 'danger' ? ButtonTheme.Danger : ButtonTheme.Primary}
 						size={Size.REGULAR}
 					>
-						{confirming ? `${confirmLabel}…` : confirmLabel}
+						{confirming ? `${resolvedConfirm}…` : resolvedConfirm}
 					</Button>
 				</div>
 			</div>

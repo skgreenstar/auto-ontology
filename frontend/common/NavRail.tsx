@@ -7,6 +7,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, IconName } from '@/common/icons';
+import { useTranslation } from '@/lib/i18n';
 
 /** Menu icons the design ships, each in default, hover and selected versions. */
 type DesignIconName =
@@ -162,6 +163,7 @@ export const NavRail = ({
 	showAnalysis?: boolean;
 }) => {
 	const pathname = usePathname();
+	const { tx } = useTranslation();
 	const visibleItems = navItems.filter(
 		(item) => (!item.adminOnly || isAdmin) && (showAnalysis || item.href !== '/analysis'),
 	);
@@ -202,7 +204,7 @@ export const NavRail = ({
 				>
 					<span aria-hidden className={`${NOTCH} ${NOTCH_TOP}`} />
 					<span aria-hidden className={`${NOTCH} ${NOTCH_BOTTOM}`} />
-					<span className="truncate">{item.label}</span>
+					<span className="truncate">{tx(item.label)}</span>
 				</span>
 			</Link>
 		);
