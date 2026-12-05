@@ -221,11 +221,15 @@ def _build_client(
 ) -> BaseChatModel:
     """Build a chat client for the given model/endpoint.
 
-    OpenAI-family models (``openai/``, ``azure/``, ``aws/`` prefixes) go through
-    ``ChatOpenAI``, which supports structured output. Everything else uses
-    ``ChatNVIDIA``.
+    OpenAI-family models (``openai/``, ``azure/``, ``aws/`` prefixes) and
+    non-NVIDIA OpenAI-compatible endpoints (such as local Ollama or vLLM) go
+    through ``ChatOpenAI``, which supports structured output. NVIDIA-hosted
+    models use ``ChatNVIDIA``.
     """
-    if model.startswith(("openai/", "azure/", "aws/")):
+    is_nvidia_hosted = "nvidia.com" in (base_url or "").lower()
+    if model.startswith(("openai/", "azure/", "aws/")) or (
+        base_url and not is_nvidia_hosted
+    ):
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI(
