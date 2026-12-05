@@ -37,6 +37,7 @@ import { ButtonTheme, Size } from '@/enums/button';
 import { EmptyStateVariant } from '@/enums/emptyState';
 import { TextMatchOption, type SearchObjectType } from '@/enums/search';
 import { notifyRulesChanged } from '@/hooks/useRulesChanged';
+import { useTranslation } from '@/lib/i18n';
 import type { DiscoveryFilters, DiscoverySearch } from '@/types/discovery';
 import type { RuleTagDraft } from '@/types/rules';
 import type { GlobalSearchItem, GlobalSearchRequest } from '@/types/search';
@@ -94,15 +95,16 @@ const DiscoveryResults = ({
 	error,
 	onRetry,
 }: DiscoveryResultsProps) => {
+	const { tx } = useTranslation();
 	if (loading) return <GlobalSearchResultsSkeleton />;
 
 	if (error !== null) {
 		return (
 			<EmptyState
 				variant={EmptyStateVariant.Borderless}
-				title="Search Is Unavailable"
+				title={tx('Search Is Unavailable')}
 				description={error}
-				action={{ label: 'Try Again', onClick: onRetry }}
+				action={{ label: tx('Try Again'), onClick: onRetry }}
 			/>
 		);
 	}
@@ -124,11 +126,13 @@ const DiscoveryResults = ({
 		<EmptyState
 			variant={EmptyStateVariant.Borderless}
 			illustration={<Placeholders.NoResults />}
-			title={searched ? 'No Results Match Your Search' : 'Search Auto Ontology'}
+			title={searched ? tx('No Results Match Your Search') : tx('Search Auto Ontology')}
 			description={
 				searched
-					? "Don't give up, search harder!"
-					: 'Find terms, attributes, analyses and catalog objects by name, description or synonym.'
+					? tx("Don't give up, search harder!")
+					: tx(
+							'Find terms, attributes, analyses and catalog objects by name, description or synonym.',
+						)
 			}
 		/>
 	);

@@ -6,6 +6,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslation } from '@/lib/i18n';
 
 type NavItem = { label: string; href: string };
 
@@ -47,6 +48,7 @@ export type SettingsNavProps = {
 // so no per-item role checks are needed here.
 export const SettingsNav = ({ connectionsEnvManaged }: SettingsNavProps) => {
 	const pathname = usePathname();
+	const { tx } = useTranslation();
 
 	const items: NavItem[] = [];
 	if (!connectionsEnvManaged) items.push(CONNECTIONS_NAV_ITEM);
@@ -70,7 +72,7 @@ export const SettingsNav = ({ connectionsEnvManaged }: SettingsNavProps) => {
 				const selected = pathname === item.href || pathname.startsWith(`${item.href}/`);
 				return (
 					<Link key={item.href} href={item.href} className={rowClassName(selected)}>
-						{item.label}
+						{tx(item.label)}
 					</Link>
 				);
 			})}

@@ -13,6 +13,7 @@ import { OwnerLabel } from '@/common/OwnerLabel';
 import { Popover } from '@/common/Popover';
 import { SortMenu, TOOLBAR_BUTTON } from '@/common/SortMenu';
 import { TermSortKey, TermsViewMode } from '@/enums/termsListing';
+import { useTranslation } from '@/lib/i18n';
 import { EMPTY_TERM_FILTERS, hasActiveFilters } from '@/lib/termsListing';
 import type {
 	TermFilterOption,
@@ -58,6 +59,7 @@ const FilterDropdown = ({
 	selected: string[];
 	onChange: (values: string[]) => void;
 }) => {
+	const { tx } = useTranslation();
 	const [query, setQuery] = useState('');
 	const searchable = options.length > SEARCH_THRESHOLD;
 	const needle = query.trim().toLowerCase();
@@ -67,13 +69,13 @@ const FilterDropdown = ({
 			{searchable && (
 				<>
 					<div className="py-1.5 pr-4 pl-4 text-sm">
-						<span className="text-[#5a5e64] dark:text-[#b8b8c1]">Filter By</span>
+						<span className="text-[#5a5e64] dark:text-[#b8b8c1]">{tx('Filter By')}</span>
 					</div>
 					<div className="px-2 pb-1.5">
 						<InputsSearch
 							value={query}
 							onChange={setQuery}
-							aria-label="Search filter options"
+							aria-label={tx('Search filter options')}
 							className="w-full"
 						/>
 					</div>
@@ -82,7 +84,7 @@ const FilterDropdown = ({
 			<div role="menu" className="max-h-64 overflow-y-auto py-1.5">
 				{shown.length === 0 ? (
 					<p className="py-1.5 pl-4 text-sm text-[#5a5e64] dark:text-[#b8b8c1]">
-						{options.length === 0 ? 'Nothing to filter by' : 'No matches'}
+						{options.length === 0 ? tx('Nothing to filter by') : tx('No matches')}
 					</p>
 				) : (
 					shown.map((option) => (
@@ -119,6 +121,7 @@ const FilterMenu = ({
 	onChange: (filters: TermFilters) => void;
 	options: TermFilterOptions;
 }) => {
+	const { tx } = useTranslation();
 	const [expanded, setExpanded] = useState<string | null>(null);
 	const active = hasActiveFilters(filters);
 
@@ -132,7 +135,7 @@ const FilterMenu = ({
 				<button
 					type="button"
 					onClick={toggle}
-					aria-label="Filter"
+					aria-label={tx('Filter')}
 					aria-haspopup="dialog"
 					aria-expanded={open}
 					className={`inline-flex items-center justify-center transition-colors ${TOOLBAR_BUTTON}`}
@@ -149,7 +152,7 @@ const FilterMenu = ({
 			{() => (
 				<div>
 					<div className="flex h-7 items-center justify-between pr-4 pl-4 text-sm">
-						<span className="text-[#5a5e64] dark:text-[#b8b8c1]">Filter By</span>
+						<span className="text-[#5a5e64] dark:text-[#b8b8c1]">{tx('Filter By')}</span>
 						{active && (
 							<button
 								type="button"
@@ -159,7 +162,7 @@ const FilterMenu = ({
 								}}
 								className={LINK_BUTTON}
 							>
-								Reset
+								{tx('Reset')}
 							</button>
 						)}
 					</div>
@@ -175,7 +178,7 @@ const FilterMenu = ({
 									onClick={() => setExpanded(isOpen ? null : group.key)}
 									className="group flex w-full items-center justify-between py-1 pr-3 pl-4 text-left text-sm text-[#4c5054] dark:text-[#f0f0f3]"
 								>
-									<span>{group.label}</span>
+									<span>{tx(group.label)}</span>
 									{/* "AO-IL Select" pill: 1px action-main border, 12px action-main text, a 24px arrow; fills on hover or while open. */}
 									<span
 										className={`inline-flex items-center gap-1 rounded-lg border py-px pr-1 pl-2 text-xs leading-[18px] transition-colors ${
